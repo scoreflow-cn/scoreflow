@@ -1,0 +1,159 @@
+﻿<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>谱动 ScoreFlow | PDF 和图片吉他谱识别与跟练</title>
+<meta name="description" content="导入 PDF 或图片，谱动在电脑上自动识别吉他六线谱的小节和拍点。调节速度，跟着节拍指针弹，难点可以 AB 循环练习。">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#faf9f5;color:#242723;font:16px/1.7 Arial,"Microsoft YaHei",sans-serif}
+header,main,footer{width:min(1000px,90%);margin:auto}
+header,footer,.actions,.brand{display:flex;align-items:center;gap:16px}
+header,footer{justify-content:space-between;padding:20px 0;font-size:14px}
+.brand{font-size:20px;gap:9px}.brand svg{width:36px}a{color:inherit;text-underline-offset:5px}
+.hero{text-align:center;padding:36px 0 28px;border-top:1px solid #dddcd7}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(27px,5vw,56px);letter-spacing:-.04em;line-height:1.3}
+em{font-style:normal;color:#df4a16}p{color:#60635e}.hero p{margin:16px auto 24px;font-size:18px}
+.actions{justify-content:center;flex-wrap:wrap}.button,button{font-family:inherit;font-size:15px;font-weight:600;border:1px solid #d6d6ce;background:white;color:#242723;text-decoration:none;padding:13px 22px;border-radius:30px;cursor:pointer;line-height:1.5}
+.button{background:#232622;color:white;border-color:#232622}.button:hover,button:hover{opacity:.84}
+#hint{font-size:14px;color:#62665e;margin-top:12px}
+figure{margin:0 auto 48px;max-width:820px;border:1px solid #e8e3db;background:white;border-radius:22px;box-shadow:0 14px 40px #47351a0e;overflow:hidden}
+figure svg{display:block;width:100%;padding:2% 4%}figcaption{background:#262924;color:#fff;text-align:center;padding:12px;font-size:15px}
+h2{font-size:28px}.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:32px;margin:22px 0 36px}
+article,footer{border-top:1px solid #deddd6}h3{margin:18px 0 8px}h3 em{margin-right:10px}footer{color:#64665e}
+@media(max-width:680px){.hero{padding:36px 0 24px}.hero p{font-size:clamp(12px,3.7vw,15px);max-width:100%}.steps{grid-template-columns:1fr;gap:16px}.button,button{font-size:14px;padding:11px 14px}.actions{gap:8px;flex-direction:column-reverse}.actions>*{width:90%}figcaption{font-size:13px}figure{margin-bottom:30px}h2{font-size:23px}footer{font-size:12px}}
+.demo-head,.switch,figcaption,.beats{display:flex;align-items:center}
+.demo-head,figcaption{justify-content:space-between;padding:14px 5%}
+.demo-head{border-bottom:1px solid #eeeae4;font-size:14px}
+.switch{border-radius:24px;background:#f4f3ef;padding:3px}
+.switch button{padding:6px 16px;border:none;background:transparent;color:#60635e;font-size:14px}
+.switch [aria-pressed=true]{background:white;color:#c5420d;box-shadow:0 1px 5px #27170220}
+figure svg{padding:1% 4%}
+figcaption button{padding:5px 13px;font-size:13px;color:white;border-color:#767972;background:transparent}
+.beats{gap:8px}.beats b{font:14px/26px Arial;width:26px;border-radius:50%;background:#41443f}
+.beats .on{background:#f56231}
+.raw .mark,.raw .beats,.raw #pause{display:none}
+.raw figcaption{justify-content:center}
+#features{margin:0 auto 48px}
+#features p{font-size:15px}
+#guide{background:#efeee8;border-radius:20px;padding:28px 4%;margin-bottom:40px}
+#guide .steps{margin-bottom:0}
+@media(max-width:680px){
+  .demo-head,figcaption{padding:12px 4%;font-size:12px}
+  .switch button,figcaption button{padding:5px 9px;font-size:12px}
+  .beats{gap:4px}.beats b{width:19px;font:12px/19px Arial}
+  figure{border-radius:16px}.hero{padding-top:26px}
+  #hint{font-size:12px}h2{font-size:21px}#features{margin-bottom:28px}
+  #guide{padding:20px 6%}.hero p{margin:14px auto 18px}
+}
+</style>
+</head>
+<body>
+<header><strong class="brand"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="12" fill="#f56231"/><path d="M7 21h4l4-11 5 21 5-23 3 13h5" fill="none" stroke="white" stroke-width="3" stroke-linejoin="round"/></svg>谱动 ScoreFlow</strong><a href="#guide">安装指南 ↓</a></header>
+<main>
+<section class="hero">
+<h1>让 PDF 和图片吉他谱<br><em>跟着节拍动起来</em></h1>
+<p>导入你收藏的六线谱，谱动自动识别小节和拍点。<br>调好速度，跟着指针弹，不用腾出手翻谱。</p>
+<div class="actions">
+<a class="button" href="https://chromewebstore.google.com/detail/phiggfohgidmpefoohekjbmdijnabaje">在电脑上安装谱动 ↗</a>
+<button type="button" id="copy">复制插件名「谱动」</button>
+</div>
+<div id="hint" role="status">电脑端 Chrome 插件 · 乐谱在本机处理，无需上传</div>
+</section>
+<figure>
+<div class="demo-head"><strong>插件识别示意</strong>
+<div class="switch" role="group" aria-label="对比原谱和跟谱效果">
+<button id="before" aria-pressed="false">原谱</button>
+<button id="after" aria-pressed="true">识别后</button>
+</div></div>
+<svg viewBox="0 0 680 190" role="img" aria-label="C 和 Am 两小节六线谱，切换识别后查看拍点与跟谱指针">
+<rect class="mark" id="bar" x="36" y="46" width="304" height="105" rx="8" fill="#fff1e6"/>
+<path d="M5 60H675M5 76H675M5 92H675M5 108H675M5 124H675M5 140H675M340 60V140" stroke="#726e65"/>
+<g font-size="22" font-weight="bold" fill="#252823"><text x="62" y="33">C</text><text x="364" y="33">Am</text></g>
+<g font-size="21" text-anchor="middle" fill="#181a19" stroke="white" stroke-width="6" paint-order="stroke">
+<text x="62 98 134 170 206 242 278 314" y="130 98 82 98 66 98 82 98">30100010</text>
+<text x="364 400 436 472 508 544 580 616" y="130 98 82 98 66 98 82 98">02120212</text>
+</g>
+<g class="mark">
+<g id="dots" font-size="17" fill="#ae4d22" text-anchor="middle"></g>
+<g id="cursor" transform="translate(62 0)" fill="#f56231">
+<path d="M-7 38H7L0 47Z"/><path d="M0 46V150" stroke="#f56231" stroke-width="3" opacity=".7"/>
+</g>
+</g>
+</svg>
+<figcaption>
+<span id="status">跟谱示意 · 76 BPM</span>
+<span class="beats" aria-hidden="true"><b>1</b><b>2</b><b>3</b><b>4</b></span>
+<button id="pause">暂停演示</button>
+</figcaption>
+</figure>
+<section id="features">
+<h2>从一张谱，到弹完一首歌</h2>
+<div class="steps">
+<article><h3><em>01</em>打开图片或 PDF</h3><p>保存的吉他谱截图、下载的 PDF 谱集，都能直接拖进阅读器。PDF 会留在本机乐谱库，下次接着练。</p></article>
+<article><h3><em>02</em>识别小节，跟拍练习</h3><p>在插件中选择「吉他跟谱」，谱动会识别小节并推算拍点。打开节拍器，放慢速度跟着指针弹。遇到模糊或排版特殊的谱子，可以手动校准。</p></article>
+<article><h3><em>03</em>难弹的地方，单独练</h3><p>比如从 C 换到 Am 总慢半拍，就把这两小节选为 AB 段。弹到终点自动回到起点，双手不用离开琴。</p></article>
+</div></section><section id="guide"><h2>第一次用，先试一张示例谱</h2>
+<div class="steps">
+<article><h3><em>01</em>添加到 Chrome</h3><p>在电脑上打开上方安装链接，确认名称为「谱动 - 乐谱自动滚动器」，点击添加到 Chrome。</p></article>
+<article><h3><em>02</em>打开示例谱</h3><p>点浏览器工具栏的扩展图标，找到「谱动」，点击「试用示例谱」，调慢速度跟着指针弹。</p></article>
+<article><h3><em>03</em>换成自己的谱</h3><p>在阅读器中导入 PDF 或图片，按需校准拍点。基础滚谱免费，AB 循环可试用，不限次数需激活 Pro。</p></article>
+</div></section>
+</main>
+<footer><span>谱动 ScoreFlow · 电脑端 Chrome 插件</span><a href="#">回到顶部 ↑</a></footer>
+<script>
+// Fixed example only. Recognition runs in the extension.
+const el=id=>document.getElementById(id)
+const beats=document.querySelectorAll('.beats b')
+const points=[62,134,206,278,364,436,508,580,644]
+points.slice(0,8).forEach((x,i)=>{
+  const text=document.createElementNS('http://www.w3.org/2000/svg','text')
+  text.setAttribute('x',x)
+  text.setAttribute('y',177)
+  text.textContent=i%4+1
+  el('dots').append(text)
+})
+let running=!matchMedia('(prefers-reduced-motion: reduce)').matches
+let raw=false, position=0, previous=0, frameId
+function paint(){
+  const i=Math.floor(position)
+  const x=points[i]+(points[i+1]-points[i])*(position-i)
+  el('cursor').setAttribute('transform','translate('+x+' 0)')
+  el('bar').setAttribute('x',i<4?36:340)
+  beats.forEach((beat,k)=>beat.classList.toggle('on',k===i%4))
+}
+function frame(now){
+  if(previous) position=(position+(now-previous)*76/60000)%8
+  previous=now
+  paint()
+  frameId=requestAnimationFrame(frame)
+}
+function update(){
+  cancelAnimationFrame(frameId)
+  previous=0
+  document.querySelector('figure').classList.toggle('raw',raw)
+  el('before').setAttribute('aria-pressed',String(raw))
+  el('after').setAttribute('aria-pressed',String(!raw))
+  el('status').textContent=raw?'导入前 · 普通图片或 PDF 六线谱':'跟谱示意 · 76 BPM'
+  el('pause').textContent=running?'暂停演示':'播放演示'
+  paint()
+  if(running&&!raw&&!document.hidden)frameId=requestAnimationFrame(frame)
+}
+el('before').onclick=()=>{raw=true;position=0;update()}
+el('after').onclick=()=>{raw=false;update()}
+el('pause').onclick=()=>{running=!running;update()}
+document.addEventListener('visibilitychange',update)
+update()
+document.querySelector('#copy').onclick=async()=>{
+  const hint=document.querySelector('#hint')
+  try{
+    await navigator.clipboard.writeText('谱动')
+    hint.textContent='已复制。可以发给自己，回电脑在 Chrome 应用商店搜索。'
+  }catch{
+    hint.textContent='请手动复制这两个字：谱动'
+  }
+}
+</script>
+</body></html>
+
+
